@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MHP Canteen Services — Food Order</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --dark: #0e0e0e;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --surface3: #2a2a2a;
+      --text: #f0ece4;
+      --text-muted: #9a9590;
+      --green: #3a7d44;
+      --green-light: #4e9e5a;
+      --red: #c0392b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background-color: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── PAGES ── */
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: flex; flex-direction: column; animation: pageIn 0.6s cubic-bezier(.4,0,.2,1); }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DECORATIVE LINE ── */
+    .gold-line {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 12px auto;
+    }
+
+    /* ══════════════════════════════════
+       LOGIN PAGE
+    ══════════════════════════════════ */
+    #loginPage {
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,168,76,0.18) 0%, transparent 70%),
+        var(--dark);
+    }
+
+    #registerPage {
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,168,76,0.18) 0%, transparent 70%),
+        var(--dark);
+    }
+
+    #forgotPage {
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,168,76,0.18) 0%, transparent 70%),
+        var(--dark);
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 4px;
+      padding: 52px 44px;
+      width: 380px;
+      max-width: 92vw;
+      text-align: center;
+      position: relative;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 20%; right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .login-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: 6px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .login-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .login-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+
+    .field-group {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .field-group input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 3px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .field-group input:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #0e0e0e;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-gold:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-gold:active { transform: translateY(0); }
+
+    .login-error {
+      color: #e87070;
+      font-size: 13px;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .server-status {
+      margin-top: 10px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #b44;
+      box-shadow: 0 0 0 2px rgba(180, 68, 68, 0.15);
+    }
+
+    .status-online .status-dot {
+      background: #4e9e5a;
+      box-shadow: 0 0 0 2px rgba(78, 158, 90, 0.18);
+    }
+
+    .status-online .status-text { color: #8ad49a; }
+
+    .login-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .login-actions a {
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .login-actions a:hover { text-decoration: underline; }
+
+    .register-row {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .register-row a {
+      color: var(--gold);
+      text-decoration: none;
+      margin-left: 6px;
+    }
+
+    .register-row a:hover { text-decoration: underline; }
+
+    /* ══════════════════════════════════
+       MENU PAGE
+    ══════════════════════════════════ */
+    .hotel-header {
+      background: var(--surface);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--gold);
+    }
+
+    .header-brand span {
+      display: block;
+      font-family: 'Jost', sans-serif;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-style: normal;
+    }
+
+    .header-nav {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .page-content {
+      flex: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 40px 24px 80px;
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    /* ── MENU GRID ── */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+
+    .menu-filter {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin: 10px 0 18px;
+    }
+
+    .filter-btn {
+      background: var(--surface2);
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--dark);
+      border-color: transparent;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      padding: 20px 18px;
+      transition: border-color 0.3s, transform 0.3s;
+      animation: cardIn 0.5s ease both;
+    }
+
+    .menu-card:hover {
+      border-color: rgba(201,168,76,0.35);
+      transform: translateY(-2px);
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .menu-card:nth-child(1) { animation-delay: 0.05s; }
+    .menu-card:nth-child(2) { animation-delay: 0.10s; }
+    .menu-card:nth-child(3) { animation-delay: 0.15s; }
+    .menu-card:nth-child(4) { animation-delay: 0.20s; }
+    .menu-card:nth-child(5) { animation-delay: 0.25s; }
+    .menu-card:nth-child(6) { animation-delay: 0.30s; }
+    .menu-card:nth-child(7) { animation-delay: 0.35s; }
+    .menu-card:nth-child(8) { animation-delay: 0.40s; }
+    .menu-card:nth-child(9) { animation-delay: 0.45s; }
+
+    .menu-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .menu-emoji { font-size: 22px; }
+
+    .menu-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .menu-card select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 3px;
+      padding: 9px 10px;
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+      transition: border-color 0.3s;
+      cursor: pointer;
+    }
+
+    .menu-card select:focus { border-color: var(--gold); }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-label {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      flex: 1;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      background: var(--surface3);
+      border: none;
+      color: var(--gold);
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover { background: var(--gold); color: var(--dark); }
+
+    .qty-display {
+      background: var(--surface2);
+      color: var(--text);
+      width: 36px;
+      height: 30px;
+      text-align: center;
+      font-size: 14px;
+      font-family: 'Jost', sans-serif;
+      border: none;
+      outline: none;
+    }
+
+    /* ── CUSTOMER DETAILS ── */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 560px) {
+      .details-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-group.dark label { color: var(--text-muted); }
+
+    .field-group.dark input {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 3px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.3s;
+    }
+
+    .field-group.dark input:focus { border-color: var(--gold); }
+
+    .field-group.dark input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.6);
+      cursor: pointer;
+    }
+
+    /* ── PLACE ORDER BTN ── */
+    .place-btn {
+      padding: 15px 44px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--dark);
+      font-family: 'Jost', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .place-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ══════════════════════════════════
+       SUMMARY PAGE
+    ══════════════════════════════════ */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+
+    .summary-table th {
+      background: var(--surface3);
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 13px 16px;
+      text-align: left;
+      font-family: 'Jost', sans-serif;
+      font-weight: 500;
+    }
+
+    .summary-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .summary-table tr:last-child td { border-bottom: none; }
+
+    .summary-table .total-row td {
+      font-weight: 600;
+      color: var(--gold);
+      font-size: 16px;
+      border-top: 1px solid rgba(201,168,76,0.3);
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .customer-info-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      padding: 22px 24px;
+      margin-bottom: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .info-item label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .info-item span {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 14px;
+      justify-content: flex-end;
+    }
+
+    .btn-outline {
+      padding: 13px 28px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--text-muted);
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ══════════════════════════════════
+       PAYMENT PAGE
+    ══════════════════════════════════ */
+    .payment-total-banner {
+      background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 6px;
+      padding: 22px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .payment-total-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .payment-total-amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      color: var(--gold);
+    }
+
+    .payment-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .payment-method-card {
+      background: var(--surface);
+      border: 2px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      padding: 18px;
+      cursor: pointer;
+      transition: border-color 0.3s, background 0.3s;
+      text-align: center;
+    }
+
+    .payment-method-card:hover { border-color: rgba(201,168,76,0.4); }
+
+    .payment-method-card.selected {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.06);
+    }
+
+    .payment-method-card input[type="radio"] { display: none; }
+
+    .method-icon { font-size: 28px; margin-bottom: 8px; }
+
+    .method-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .method-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .card-form-section {
+      display: none;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 24px;
+      animation: pageIn 0.3s ease;
+    }
+
+    .card-form-section.visible { display: block; }
+
+    .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .confirmation-banner {
+      display: none;
+      background: rgba(58,125,68,0.15);
+      border: 1px solid rgba(58,125,68,0.4);
+      border-radius: 6px;
+      padding: 24px;
+      text-align: center;
+      animation: pageIn 0.5s ease;
+    }
+
+    .confirmation-banner.visible { display: block; }
+
+    .conf-icon { font-size: 40px; margin-bottom: 12px; }
+
+    .conf-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: #6dcf81;
+      margin-bottom: 6px;
+    }
+
+    .conf-sub { color: var(--text-muted); font-size: 14px; }
+
+    .conf-order-id {
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #9fe3b1;
+    }
+
+    /* â”€â”€ ADMIN PAGE â”€â”€ */
+    #adminPage {
+      background:
+        radial-gradient(ellipse 90% 70% at 50% -10%, rgba(201,168,76,0.16) 0%, transparent 70%),
+        var(--dark);
+    }
+
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .admin-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .admin-table-wrap {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .admin-table th {
+      background: var(--surface3);
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 12px 14px;
+      text-align: left;
+      font-family: 'Jost', sans-serif;
+      font-weight: 500;
+    }
+
+    .admin-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 13px;
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .admin-table tr:last-child td { border-bottom: none; }
+
+    .admin-chip {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(201,168,76,0.15);
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.35);
+    }
+
+    /* ── STEP INDICATOR ── */
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 24px 40px;
+      background: var(--surface);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: all 0.4s;
+    }
+
+    .step.active .step-num {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    .step.done .step-num {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+
+    .step-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: color 0.4s;
+    }
+
+    .step.active .step-label { color: var(--text); }
+
+    .step-sep {
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+      margin: 0 8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     PAGE 1 — LOGIN
+══════════════════════════════════ -->
+<div id="loginPage" class="page active">
+  <div class="login-card">
+    <div class="login-logo">MHP Canteen Services</div>
+    <div class="gold-line"></div>
+    <h1 class="login-title">Welcome</h1>
+    <p class="login-sub">Canteen Order Portal</p>
+
+    <div class="field-group">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter your username">
+    </div>
+    <div class="field-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <div class="login-actions">
+      <a href="#" onclick="goTo('forgotPage'); return false;">Forgot Password?</a>
+      <a href="#" onclick="goTo('adminPage'); loadAdminOrders(); return false;">Admin</a>
+    </div>
+    <button class="btn-gold" onclick="doLogin()">Sign In</button>
+    <div class="register-row">
+      New here?
+      <a href="#" onclick="goTo('registerPage'); return false;">Register</a>
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <div class="server-status" id="serverStatus">
+      <span class="status-dot"></span>
+      <span class="status-text">Server offline</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 1B — REGISTER
+══════════════════════════════════ -->
+<div id="registerPage" class="page">
+  <div class="login-card">
+    <div class="login-logo">MHP Canteen Services</div>
+    <div class="gold-line"></div>
+    <h1 class="login-title">Register</h1>
+    <p class="login-sub">Create your canteen profile</p>
+
+    <div class="field-group">
+      <label>Full Name</label>
+      <input type="text" id="regName" placeholder="e.g. John Smith">
+    </div>
+    <div class="field-group">
+      <label>Registration Number</label>
+      <input type="text" id="regNumber" placeholder="e.g. REG-204">
+    </div>
+    <div class="field-group">
+      <label>Department</label>
+      <input type="text" id="regDept" placeholder="e.g. CSE">
+    </div>
+    <div class="field-group">
+      <label>Branch</label>
+      <input type="text" id="regBranch" placeholder="e.g. AIML, CSE">
+    </div>
+    <div class="field-group">
+      <label>Date of Birth</label>
+      <input type="date" id="regDob">
+    </div>
+    <div class="field-group">
+      <label>Phone Number</label>
+      <input type="tel" id="regPhone" placeholder="e.g. 9876543210">
+    </div>
+    <div class="field-group">
+      <label>Email</label>
+      <input type="email" id="regEmail" placeholder="e.g. name@example.com">
+    </div>
+
+    <button class="btn-gold" onclick="submitRegistration()">Submit Registration</button>
+    <div class="register-row" style="text-align:center;">
+      Already registered?
+      <a href="#" onclick="goTo('loginPage'); return false;">Back to Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 1C — FORGOT PASSWORD
+══════════════════════════════════ -->
+<div id="forgotPage" class="page">
+  <div class="login-card">
+    <div class="login-logo">MHP Canteen Services</div>
+    <div class="gold-line"></div>
+    <h1 class="login-title">Reset Password</h1>
+    <p class="login-sub">Verify your details</p>
+
+    <div class="field-group">
+      <label>Full Name</label>
+      <input type="text" id="fpName" placeholder="e.g. John Smith">
+    </div>
+    <div class="field-group">
+      <label>Registration Number</label>
+      <input type="text" id="fpReg" placeholder="e.g. REG-204">
+    </div>
+    <div class="field-group">
+      <label>Department</label>
+      <input type="text" id="fpDept" placeholder="e.g. CSE">
+    </div>
+    <div class="field-group">
+      <label>Date of Birth</label>
+      <input type="date" id="fpDob">
+    </div>
+    <div class="field-group">
+      <label>New Password</label>
+      <input type="password" id="fpNewPass" placeholder="••••••••">
+    </div>
+    <div class="field-group">
+      <label>Confirm Password</label>
+      <input type="password" id="fpConfirmPass" placeholder="••••••••">
+    </div>
+
+    <button class="btn-gold" onclick="submitForgotPassword()">Reset Password</button>
+    <div class="register-row" style="text-align:center;">
+      Remembered it?
+      <a href="#" onclick="goTo('loginPage'); return false;">Back to Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 2 — MENU
+══════════════════════════════════ -->
+<div id="menuPage" class="page">
+  <header class="hotel-header">
+    <div class="header-brand">
+      MHP Canteen Services
+      <span>Canteen Order System</span>
+    </div>
+    <div class="header-nav">Menu Selection</div>
+  </header>
+
+  <div class="steps">
+    <div class="step done" id="step1">
+      <div class="step-num">✓</div>
+      <div class="step-label">Login</div>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step active" id="step2">
+      <div class="step-num">2</div>
+      <div class="step-label">Menu</div>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <div class="step-label">Review</div>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step" id="step4">
+      <div class="step-num">4</div>
+      <div class="step-label">Payment</div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <h2 class="section-heading">Tonight's Menu</h2>
+    <p class="section-sub">Select your dishes & quantities</p>
+
+    <div class="menu-grid">
+      <!-- Each menu card -->
+      <div class="menu-card" data-type="veg">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍝</span>
+          <span class="menu-name">Pasta</span>
+        </div>
+        <select id="dish1">
+          <option value="0">Choose style…</option>
+          <option value="mexican_pasta" data-type="veg">Mexican Pasta</option>
+          <option value="white_sauce_pasta" data-type="veg">White Sauce Pasta</option>
+          <option value="hot_cheese_pasta" data-type="veg">Hot Cheese Pasta</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('pasta-qty', -1)">−</button>
+            <input class="qty-display" id="pasta-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('pasta-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="nonveg">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍗</span>
+          <span class="menu-name">Chicken</span>
+        </div>
+        <select id="dish2">
+          <option value="0">Choose style…</option>
+          <option value="Butter_Chicken" data-type="nonveg">Butter Chicken</option>
+          <option value="Chicken_Tikka" data-type="nonveg">Chicken Tikka</option>
+          <option value="Chicken_Lollipop" data-type="nonveg">Chicken Lollipop</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('chicken-qty', -1)">−</button>
+            <input class="qty-display" id="chicken-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('chicken-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="both">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🥗</span>
+          <span class="menu-name">Salad</span>
+        </div>
+        <select id="dish3">
+          <option value="0">Choose style…</option>
+          <option value="Macaroni_Salad" data-type="veg">Macaroni Salad</option>
+          <option value="Chicken_Salad" data-type="nonveg">Chicken Salad</option>
+          <option value="Chilean_Salad" data-type="veg">Chilean Salad</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('salad-qty', -1)">−</button>
+            <input class="qty-display" id="salad-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('salad-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="both">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍕</span>
+          <span class="menu-name">Pizza</span>
+        </div>
+        <select id="dish4">
+          <option value="0">Choose style…</option>
+          <option value="Chicken_Pizza" data-type="nonveg">Chicken Pizza</option>
+          <option value="Veg_Pizza" data-type="veg">Veg Pizza</option>
+          <option value="Cheese_Pizza" data-type="veg">Cheese Pizza</option>
+          <option value="Paneer_Pizza" data-type="veg">Paneer Pizza</option>
+          <option value="Babycorn_Pizza" data-type="veg">Babycorn Pizza</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('pizza-qty', -1)">−</button>
+            <input class="qty-display" id="pizza-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('pizza-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="both">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍔</span>
+          <span class="menu-name">Burger</span>
+        </div>
+        <select id="dish5">
+          <option value="0">Choose style…</option>
+          <option value="Chicken_burger" data-type="nonveg">Chicken Burger</option>
+          <option value="Veg_burger" data-type="veg">Veg Burger</option>
+          <option value="Cheese_burger" data-type="veg">Cheese Burger</option>
+          <option value="Ham_burger" data-type="nonveg">Ham Burger</option>
+          <option value="Classic_burger" data-type="veg">Classic Burger</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('burger-qty', -1)">−</button>
+            <input class="qty-display" id="burger-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('burger-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="veg">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍦</span>
+          <span class="menu-name">Ice Cream</span>
+        </div>
+        <select id="dish6">
+          <option value="0">Choose style…</option>
+          <option value="Chocolate" data-type="veg">Chocolate</option>
+          <option value="Vanilla" data-type="veg">Vanilla</option>
+          <option value="Red_velvet" data-type="veg">Red Velvet</option>
+          <option value="Strawberry" data-type="veg">Strawberry</option>
+          <option value="Black_current" data-type="veg">Black Currant</option>
+          <option value="Dark_forest" data-type="veg">Dark Forest</option>
+          <option value="Fruit_crush" data-type="veg">Fruit Crush</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('icecream-qty', -1)">−</button>
+            <input class="qty-display" id="icecream-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('icecream-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="nonveg">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍚</span>
+          <span class="menu-name">Biryani</span>
+        </div>
+        <select id="dish7">
+          <option value="0">Choose style…</option>
+          <option value="chicken_biryani" data-type="nonveg">Chicken Biryani</option>
+          <option value="Mutton_biryani" data-type="nonveg">Mutton Biryani</option>
+          <option value="Prawns_biryani" data-type="nonveg">Prawns Biryani</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('biryani-qty', -1)">−</button>
+            <input class="qty-display" id="biryani-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('biryani-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="veg">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🧃</span>
+          <span class="menu-name">Fruit Juices</span>
+        </div>
+        <select id="dish8">
+          <option value="0">Choose style…</option>
+          <option value="Mango_Juice" data-type="veg">Mango Juice</option>
+          <option value="Orange_Juice" data-type="veg">Orange Juice</option>
+          <option value="Pineapple_Juice" data-type="veg">Pineapple Juice</option>
+          <option value="Watermelon_Juice" data-type="veg">Watermelon Juice</option>
+          <option value="Pomegranate_Juice" data-type="veg">Pomegranate Juice</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('juice-qty', -1)">−</button>
+            <input class="qty-display" id="juice-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('juice-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-type="veg">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🥤</span>
+          <span class="menu-name">Cool Drinks</span>
+        </div>
+        <select id="dish9">
+          <option value="0">Choose style…</option>
+          <option value="Coca_Cola" data-type="veg">Coca Cola</option>
+          <option value="Sprite" data-type="veg">Sprite</option>
+          <option value="Fanta" data-type="veg">Fanta</option>
+          <option value="Lemon_Soda" data-type="veg">Lemon Soda</option>
+          <option value="Ginger_Ale" data-type="veg">Ginger Ale</option>
+        </select>
+        <div class="qty-row">
+          <span class="qty-label">Qty</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('drink-qty', -1)">−</button>
+            <input class="qty-display" id="drink-qty" type="number" value="0" min="0">
+            <button class="qty-btn" onclick="changeQty('drink-qty', 1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-filter" aria-label="Menu Filter">
+      <button class="filter-btn active" id="filterAll" onclick="setMenuFilter('all')">All</button>
+      <button class="filter-btn" id="filterVeg" onclick="setMenuFilter('veg')">Veg</button>
+      <button class="filter-btn" id="filterNonVeg" onclick="setMenuFilter('nonveg')">Non Veg</button>
+    </div>
+
+    <!-- Customer Details -->
+    <h2 class="section-heading">Your Details</h2>
+    <p class="section-sub">For delivery coordination</p>
+
+    <div class="details-grid">
+      <div class="field-group dark">
+        <label>Full Name</label>
+        <input type="text" id="custName" placeholder="e.g. John Smith">
+      </div>
+      <div class="field-group dark">
+        <label>Registration Number</label>
+        <input type="text" id="custReg" placeholder="e.g. REG-204">
+      </div>
+      <div class="field-group dark">
+        <label>Table Number</label>
+        <input type="text" id="custTable" placeholder="e.g. T-12">
+      </div>
+      <div class="field-group dark">
+        <label>Phone Number</label>
+        <input type="tel" id="custPhone" placeholder="e.g. 9876543210">
+      </div>
+      <div class="field-group dark">
+        <label>Preferred Delivery Time</label>
+        <input type="time" id="custTime">
+      </div>
+    </div>
+
+    <button class="place-btn" onclick="placeOrder()">Review Order →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 3 — SUMMARY
+══════════════════════════════════ -->
+<div id="summaryPage" class="page">
+  <header class="hotel-header">
+    <div class="header-brand">
+      MHP Canteen Services
+      <span>Canteen Order System</span>
+    </div>
+    <div class="header-nav">Order Review</div>
+  </header>
+
+  <div class="steps">
+    <div class="step done"><div class="step-num">✓</div><div class="step-label">Login</div></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num">✓</div><div class="step-label">Menu</div></div>
+    <div class="step-sep"></div>
+    <div class="step active"><div class="step-num">3</div><div class="step-label">Review</div></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num">4</div><div class="step-label">Payment</div></div>
+  </div>
+
+  <div class="page-content">
+    <h2 class="section-heading">Order Summary</h2>
+    <p class="section-sub">Please review before payment</p>
+
+    <div class="customer-info-card" id="custInfoDisplay"></div>
+
+    <div class="summary-box">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-outline" onclick="goTo('menuPage')">← Edit Order</button>
+      <button class="btn-gold" style="width:auto; padding:13px 32px;" onclick="goTo('paymentPage')">Proceed to Payment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 4 — PAYMENT
+══════════════════════════════════ -->
+<div id="paymentPage" class="page">
+  <header class="hotel-header">
+    <div class="header-brand">
+      MHP Canteen Services
+      <span>Canteen Order System</span>
+    </div>
+    <div class="header-nav">Payment</div>
+  </header>
+
+  <div class="steps">
+    <div class="step done"><div class="step-num">✓</div><div class="step-label">Login</div></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num">✓</div><div class="step-label">Menu</div></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num">✓</div><div class="step-label">Review</div></div>
+    <div class="step-sep"></div>
+    <div class="step active"><div class="step-num">4</div><div class="step-label">Payment</div></div>
+  </div>
+
+  <div class="page-content">
+    <h2 class="section-heading">Complete Payment</h2>
+    <p class="section-sub">Secure checkout</p>
+
+    <div class="payment-total-banner">
+      <div>
+        <div class="payment-total-label">Amount Due</div>
+      </div>
+      <div class="payment-total-amount" id="payAmount">$0</div>
+    </div>
+
+    <div class="payment-methods">
+      <label class="payment-method-card" id="codCard" onclick="selectMethod('cod')">
+        <input type="radio" name="payment" value="cod">
+        <div class="method-icon">💵</div>
+        <div class="method-label">Cash on Delivery</div>
+        <div class="method-desc">Pay when order arrives</div>
+      </label>
+      <label class="payment-method-card" id="onlineCard" onclick="selectMethod('online')">
+        <input type="radio" name="payment" value="online">
+        <div class="method-icon">💳</div>
+        <div class="method-label">Online Payment</div>
+        <div class="method-desc">Card / Net banking</div>
+      </label>
+    </div>
+
+    <div class="card-form-section" id="cardFormSection">
+      <h3 style="font-family:'Playfair Display',serif; font-size:18px; margin-bottom:20px; color:var(--text);">Card Details</h3>
+      <div class="field-group dark" style="margin-bottom:14px;">
+        <label>Card Number</label>
+        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+      </div>
+      <div class="card-row">
+        <div class="field-group dark">
+          <label>Expiry</label>
+          <input type="text" id="expiry" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)">
+        </div>
+        <div class="field-group dark">
+          <label>CVV</label>
+          <input type="password" id="cvv" placeholder="•••" maxlength="4">
+        </div>
+      </div>
+    </div>
+
+    <div class="confirmation-banner" id="confirmBanner">
+      <div class="conf-icon">🎉</div>
+      <div class="conf-title">Order Confirmed!</div>
+      <p class="conf-sub">Your food will be delivered to your room shortly. Enjoy your meal!</p>
+      <div class="conf-order-id" id="orderIdText"></div>
+    </div>
+
+    <div id="payBtnWrapper">
+      <div class="action-row" style="margin-top:8px;">
+        <button class="btn-outline" onclick="goTo('summaryPage')">← Back</button>
+        <button class="btn-gold" style="width:auto; padding:13px 32px;" onclick="confirmPayment()">Confirm & Pay →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCRIPT
+══════════════════════════════════ -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+     PAGE 5 â€” ADMIN
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div id="adminPage" class="page">
+  <header class="hotel-header">
+    <div class="header-brand">
+      MHP Canteen Services
+      <span>Canteen Order System</span>
+    </div>
+    <div class="header-nav">Admin Orders</div>
+  </header>
+
+  <div class="page-content">
+    <h2 class="section-heading">All Orders</h2>
+    <p class="section-sub">Live feed from database</p>
+
+    <div class="admin-toolbar">
+      <div class="admin-status" id="adminStatus">Ready</div>
+      <div class="action-row">
+        <button class="btn-outline" onclick="goTo('loginPage')">â† Back to Login</button>
+        <button class="btn-gold" style="width:auto; padding:12px 26px;" onclick="loadAdminOrders()">Refresh Orders</button>
+      </div>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Table</th>
+            <th>Registration</th>
+            <th>Delivery</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Items</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody id="adminOrdersBody">
+          <tr>
+            <td colspan="9" style="text-align:center; color:var(--text-muted); padding:22px;">No data yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PRICES = {
+    mexican_pasta:12, white_sauce_pasta:10, hot_cheese_pasta:14,
+    Butter_Chicken:15, Chicken_Tikka:14, Chicken_Lollipop:16,
+    Macaroni_Salad:7, Chicken_Salad:8, Chilean_Salad:7,
+    Chicken_Pizza:12, Veg_Pizza:10, Cheese_Pizza:11, Paneer_Pizza:13, Babycorn_Pizza:9,
+    Chicken_burger:8, Veg_burger:6, Cheese_burger:7, Ham_burger:9, Classic_burger:6,
+    Chocolate:5, Vanilla:5, Red_velvet:6, Strawberry:5, Black_current:6, Dark_forest:7, Fruit_crush:5,
+    chicken_biryani:10, Mutton_biryani:12, Prawns_biryani:14,
+    Mango_Juice:4, Orange_Juice:4, Pineapple_Juice:5, Watermelon_Juice:4, Pomegranate_Juice:6,
+    Coca_Cola:3, Sprite:3, Fanta:3, Lemon_Soda:3, Ginger_Ale:4
+  };
+
+  const ITEMS = [
+    { dish: 'dish1', qty: 'pasta-qty' },
+    { dish: 'dish2', qty: 'chicken-qty' },
+    { dish: 'dish3', qty: 'salad-qty' },
+    { dish: 'dish4', qty: 'pizza-qty' },
+    { dish: 'dish5', qty: 'burger-qty' },
+    { dish: 'dish6', qty: 'icecream-qty' },
+    { dish: 'dish7', qty: 'biryani-qty' },
+    { dish: 'dish8', qty: 'juice-qty' },
+    { dish: 'dish9', qty: 'drink-qty' },
+  ];
+
+  let totalBill = 0;
+  let selectedPaymentMethod = null;
+
+  function goTo(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function doLogin() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    if (!u || !p) {
+      document.getElementById('loginError').textContent = 'Please enter both fields.';
+      return;
+    }
+    document.getElementById('loginError').textContent = '';
+    fetch('http://localhost:3000/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.success) {
+          goTo('menuPage');
+        } else {
+          document.getElementById('loginError').textContent = data.message || 'Login failed.';
+        }
+      })
+      .catch(() => {
+        document.getElementById('loginError').textContent = 'Server not reachable. Please try again.';
+      });
+  }
+
+  function submitRegistration() {
+    const name = document.getElementById('regName').value.trim();
+    const reg  = document.getElementById('regNumber').value.trim();
+    const dept = document.getElementById('regDept').value.trim();
+    const br   = document.getElementById('regBranch').value.trim();
+    const dob  = document.getElementById('regDob').value.trim();
+    const ph   = document.getElementById('regPhone').value.trim();
+    const em   = document.getElementById('regEmail').value.trim();
+    if (!name || !reg || !dept || !br || !dob || !ph || !em) {
+      alert('Please fill in all registration fields.');
+      return;
+    }
+    alert('Registration submitted successfully.');
+    goTo('loginPage');
+  }
+
+  function submitForgotPassword() {
+    const name = document.getElementById('fpName').value.trim();
+    const reg  = document.getElementById('fpReg').value.trim();
+    const dept = document.getElementById('fpDept').value.trim();
+    const dob  = document.getElementById('fpDob').value.trim();
+    const np   = document.getElementById('fpNewPass').value;
+    const cp   = document.getElementById('fpConfirmPass').value;
+    if (!name || !reg || !dept || !dob || !np || !cp) {
+      alert('Please fill in all fields.');
+      return;
+    }
+    if (np !== cp) {
+      alert('Passwords do not match.');
+      return;
+    }
+    alert('Password reset successfully.');
+    goTo('loginPage');
+  }
+
+  function changeQty(id, delta) {
+    const el = document.getElementById(id);
+    const val = Math.max(0, (parseInt(el.value) || 0) + delta);
+    el.value = val;
+  }
+
+  function setMenuFilter(type) {
+    const cards = document.querySelectorAll('.menu-card');
+    const showAll = type === 'all';
+    cards.forEach(card => {
+      const cardType = card.getAttribute('data-type') || 'veg';
+      const isMatch = showAll || cardType === type || cardType === 'both';
+      card.style.display = isMatch ? '' : 'none';
+    });
+
+    // Filter options inside mixed cards so non-matching items don't show.
+    document.querySelectorAll('.menu-card select').forEach(select => {
+      const keep = type === 'all' ? 'all' : type;
+      let hasVisibleOption = false;
+      Array.from(select.options).forEach(opt => {
+        if (opt.value === '0') return;
+        const optType = opt.getAttribute('data-type') || 'veg';
+        const visible = keep === 'all' || optType === keep;
+        opt.hidden = !visible;
+        if (visible) hasVisibleOption = true;
+      });
+      if (!hasVisibleOption) {
+        select.value = '0';
+      }
+    });
+
+    document.getElementById('filterAll').classList.toggle('active', type === 'all');
+    document.getElementById('filterVeg').classList.toggle('active', type === 'veg');
+    document.getElementById('filterNonVeg').classList.toggle('active', type === 'nonveg');
+  }
+
+  function placeOrder() {
+    const name  = document.getElementById('custName').value.trim();
+    const reg   = document.getElementById('custReg').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    if (!name || !reg) { alert('Please enter your name and registration number.'); return; }
+
+    totalBill = 0;
+    const tbody = document.getElementById('summaryBody');
+    tbody.innerHTML = '';
+
+    let hasItem = false;
+    ITEMS.forEach(({ dish, qty }) => {
+      const dishVal = document.getElementById(dish).value;
+      const qtyVal  = parseInt(document.getElementById(qty).value) || 0;
+      if (dishVal !== '0' && qtyVal > 0) {
+        hasItem = true;
+        const price = PRICES[dishVal] || 0;
+        const total = price * qtyVal;
+        totalBill += total;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${dishVal.replace(/_/g,' ')}</td>
+          <td>${qtyVal}</td>
+          <td>$${price}</td>
+          <td>$${total}</td>`;
+        tbody.appendChild(row);
+      }
+    });
+
+    if (!hasItem) { alert('Please select at least one item.'); return; }
+
+    const totRow = document.createElement('tr');
+    totRow.className = 'total-row';
+    totRow.innerHTML = `<td colspan="3" style="text-align:right; font-family:'Jost',sans-serif; font-weight:600; letter-spacing:2px; font-size:11px; text-transform:uppercase; color:var(--text-muted);">Total Amount</td><td>$${totalBill}</td>`;
+    tbody.appendChild(totRow);
+
+    const time  = document.getElementById('custTime').value  || 'ASAP';
+    const table = document.getElementById('custTable').value || '—';
+    document.getElementById('custInfoDisplay').innerHTML = `
+      <div class="info-item"><label>Guest Name</label><span>${name}</span></div>
+      <div class="info-item"><label>Registration Number</label><span>${reg}</span></div>
+      <div class="info-item"><label>Table Number</label><span>${table}</span></div>
+      <div class="info-item"><label>Phone Number</label><span>${phone || '—'}</span></div>
+      <div class="info-item"><label>Delivery Time</label><span>${time}</span></div>`;
+
+    document.getElementById('payAmount').textContent = `$${totalBill}`;
+    goTo('summaryPage');
+  }
+
+  function selectMethod(method) {
+    selectedPaymentMethod = method;
+    document.getElementById('codCard').classList.toggle('selected', method === 'cod');
+    document.getElementById('onlineCard').classList.toggle('selected', method === 'online');
+    document.getElementById('cardFormSection').classList.toggle('visible', method === 'online');
+    const radio = document.querySelector(`input[value="${method}"]`);
+    if (radio) radio.checked = true;
+  }
+
+  function confirmPayment() {
+    if (!selectedPaymentMethod) { alert('Please select a payment method.'); return; }
+
+    if (selectedPaymentMethod === 'online') {
+      const card = document.getElementById('cardNumber').value.replace(/\s/g,'');
+      const exp  = document.getElementById('expiry').value;
+      const cvv  = document.getElementById('cvv').value;
+      if (!card || !exp || !cvv) { alert('Please fill in all card details.'); return; }
+      if (card.length < 12)      { alert('Invalid card number.'); return; }
+      if (cvv.length < 3)        { alert('Invalid CVV.'); return; }
+    }
+
+    const name  = document.getElementById('custName').value.trim();
+    const reg   = document.getElementById('custReg').value.trim();
+    const table = document.getElementById('custTable').value.trim();
+    const time  = document.getElementById('custTime').value || 'ASAP';
+
+    const items = [];
+    ITEMS.forEach(({ dish, qty }) => {
+      const dishVal = document.getElementById(dish).value;
+      const qtyVal  = parseInt(document.getElementById(qty).value) || 0;
+      if (dishVal !== '0' && qtyVal > 0) {
+        const price = PRICES[dishVal] || 0;
+        items.push({
+          dish: dishVal.replace(/_/g, ' '),
+          qty: qtyVal,
+          price: price,
+          total: price * qtyVal
+        });
+      }
+    });
+
+    const payload = {
+      customer_name: name,
+      room_number: table || '—',
+      block_name: reg || '—',
+      delivery_time: time,
+      total_amount: totalBill,
+      payment_method: selectedPaymentMethod === 'online' ? 'online' : 'cod',
+      items
+    };
+
+    fetch('http://localhost:3000/api/place-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (!data || !data.success) {
+          alert(data && data.error ? data.error : 'Failed to place order.');
+          return;
+        }
+        document.getElementById('payBtnWrapper').style.display = 'none';
+        document.getElementById('cardFormSection').style.display = 'none';
+        document.getElementById('confirmBanner').classList.add('visible');
+        document.getElementById('orderIdText').textContent = `Order ID: ${data.orderId || generateOrderId()}`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(() => {
+        alert('Server not reachable. Please try again.');
+      });
+  }
+
+  function generateOrderId() {
+    const num = Math.floor(Math.random() * 1000);
+    return String(num).padStart(3, '0');
+  }
+
+  function formatCard(el) {
+    let v = el.value.replace(/\D/g,'').substring(0,16);
+    el.value = v.replace(/(.{4})/g,'$1 ').trim();
+  }
+
+  function formatExpiry(el) {
+    let v = el.value.replace(/\D/g,'').substring(0,4);
+    if (v.length >= 3) v = v.substring(0,2) + ' / ' + v.substring(2);
+    el.value = v;
+  }
+
+  function updateServerStatus(isOnline) {
+    const box = document.getElementById('serverStatus');
+    if (!box) return;
+    box.classList.toggle('status-online', isOnline);
+    const text = box.querySelector('.status-text');
+    if (text) text.textContent = isOnline ? 'Server online' : 'Server offline';
+  }
+
+  function checkServerStatus() {
+    fetch('http://localhost:3000/api/health')
+      .then(res => res.json())
+      .then(data => updateServerStatus(!!(data && data.ok)))
+      .catch(() => updateServerStatus(false));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    checkServerStatus();
+    setInterval(checkServerStatus, 8000);
+  });
+
+  function formatMoney(value) {
+    const num = parseFloat(value);
+    if (Number.isNaN(num)) return '$0.00';
+    return `$${num.toFixed(2)}`;
+  }
+
+  function formatDate(value) {
+    if (!value) return 'â€”';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleString();
+  }
+
+  function loadAdminOrders() {
+    const status = document.getElementById('adminStatus');
+    const body = document.getElementById('adminOrdersBody');
+    if (!status || !body) return;
+
+    status.textContent = 'Loading orders...';
+    body.innerHTML = `
+      <tr>
+        <td colspan="9" style="text-align:center; color:var(--text-muted); padding:22px;">Loading...</td>
+      </tr>`;
+
+    fetch('http://localhost:3000/api/orders')
+      .then(res => res.json())
+      .then(rows => {
+        if (!Array.isArray(rows) || rows.length === 0) {
+          status.textContent = 'No orders found.';
+          body.innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align:center; color:var(--text-muted); padding:22px;">No orders yet.</td>
+            </tr>`;
+          return;
+        }
+
+        body.innerHTML = '';
+        rows.forEach(row => {
+          const tr = document.createElement('tr');
+
+          const cells = [
+            row.id ?? 'â€”',
+            row.customer_name ?? 'â€”',
+            row.room_number ?? 'â€”',
+            row.block_name ?? 'â€”',
+            row.delivery_time ?? 'â€”',
+            formatMoney(row.total_amount),
+            row.payment_method ?? 'â€”',
+            row.dishes ?? 'â€”',
+            formatDate(row.created_at)
+          ];
+
+          cells.forEach((val, idx) => {
+            const td = document.createElement('td');
+            if (idx === 6) {
+              const chip = document.createElement('span');
+              chip.className = 'admin-chip';
+              chip.textContent = String(val).toUpperCase();
+              td.appendChild(chip);
+            } else {
+              td.textContent = val;
+            }
+            tr.appendChild(td);
+          });
+
+          body.appendChild(tr);
+        });
+
+        status.textContent = `Loaded ${rows.length} order(s).`;
+      })
+      .catch(() => {
+        status.textContent = 'Failed to load orders. Is the server running?';
+        body.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align:center; color:var(--text-muted); padding:22px;">Server not reachable.</td>
+          </tr>`;
+      });
+  }
+</script>
+</body>
+</html>
